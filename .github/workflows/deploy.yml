@@ -24,7 +24,7 @@ jobs:
         - name: mvn build
           run: mvn -f backend/pom.xml clean install -DskipTests=true
         - name: mvn testing 
-          run: mvn test
+          run: mvn -f backend/pom.xml test
         - name: backend docker image build
           run: docker build -t $BACKEND_IMAGE ./backend
 
