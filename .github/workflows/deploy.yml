@@ -22,7 +22,7 @@ jobs:
             distribution: 'temurin'
             java-version: '17'
         - name: mvn build
-          run: mvn clean install -DskipTests=true
+          run: mvn -f backend/pom.xml clean install -DskipTests=true
         - name: mvn testing 
           run: mvn test
         - name: backend docker image build
