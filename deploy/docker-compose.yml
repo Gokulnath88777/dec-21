@@ -1,6 +1,6 @@
 services:
   backend:
-    image: gokulnath8777/fullstack-backend:latest
+    image: gokulnath8877/fullstack-backend:latest
     restart: unless-stopped
     expose: 
      - "8080"

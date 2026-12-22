@@ -21,10 +21,6 @@ jobs:
           with:
             distribution: 'temurin'
             java-version: '17'
-        - name: mvn build
-          run: mvn -f backend/pom.xml clean install -DskipTests=true
-        - name: mvn testing 
-          run: mvn -f backend/pom.xml test
         - name: backend docker image build
           run: docker build -t $BACKEND_IMAGE ./backend
 
@@ -41,3 +37,42 @@ jobs:
         - name: frontend docker image push
           run: docker push $FRONTEND_IMAGE
         
+#job 2 
+  deploy-job:
+    needs: build-and-test-job
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_DIR: /home/ubuntu
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
+      - name: copy compose file to ec2
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{secrets.EC2_HOST}}
+          username: ubuntu
+          key: ${{secrets.EC2_SSH_Key}}
+          port: 22
+          source: deploy/docker-compose.yml
+          target: ${{env.COMPOSE_DIR}}
+          strip_components: 1
+
+      - name: deploy to ec2
+        uses: appleboy/ssh-action@v1
+        with:
+            host: ${{secrets.EC2_HOST}}
+            username: ubuntu
+            key: ${{secrets.EC2_SSH_Key}}
+            port: 22
+            script: |
+              if ! command -v docker > /dev/null;
+              then
+                 echo "Docker not found"
+                 curl -fsSL https://get.docker.com | sudo sh
+                 sudo usermod -aG docker ubuntu
+              fi
+
+              cd ${{env.COMPOSE_DIR}}
+              sudo docker compose pull
+              sudo docker compose up -d 
+              sudo docker image prune -f 

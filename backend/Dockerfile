@@ -7,7 +7,7 @@ copy pom.xml .
 # copy java source code int o the /build/src
 copy src ./src
 # -B batch  mode 
-run mvn -B clean package -DskipTests
+run mvn -B clean package 
 
 
 # stage 2: a brad new image with only java run time environment , no maven
